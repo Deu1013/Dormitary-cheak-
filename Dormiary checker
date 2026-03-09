@@ -1,0 +1,177 @@
+# Dormitory Management System
+# This program helps manage students living in dormitory blocks.
+# Students are assigned to blocks automatically based on room number.
+
+import json
+
+# File where student data will be stored
+DATA_FILE = "data_students.json"
+
+
+# -------------------------------
+# Load students from saved file
+# -------------------------------
+def load_students():
+
+    try:
+        with open(DATA_FILE, "r") as file:
+            students = json.load(file)
+            return students
+
+    except:
+        # If the file does not exist, start with an empty list
+        return []
+
+
+# -------------------------------
+# Save students to file
+# -------------------------------
+def save_students(students):
+
+    try:
+        with open(DATA_FILE, "w") as file:
+            json.dump(students, file)
+
+    except:
+        print("Error: Unable to save student data.")
+
+
+# -------------------------------
+# Determine block from room number
+# -------------------------------
+def determine_block(room_number):
+
+    if 100 <= room_number <= 199:
+        return "A"
+
+    elif 200 <= room_number <= 299:
+        return "B"
+
+    elif 300 <= room_number <= 399:
+        return "C"
+
+    elif 400 <= room_number <= 499:
+        return "D"
+
+    else:
+        return "Unknown"
+
+
+# -------------------------------
+# Register a new student
+# -------------------------------
+def register_student(student_list):
+
+    print("\n--- Register New Student ---")
+
+    name = input("Enter student name: ")
+    student_id = input("Enter student ID: ")
+
+    # Check if the ID already exists
+    for student in student_list:
+        if student["id"] == student_id:
+            print("This student ID already exists.")
+            return
+
+    room_number = int(input("Enter room number: "))
+
+    block = determine_block(room_number)
+
+    if block == "Unknown":
+        print("Invalid room number.")
+        return
+
+    new_student = {
+        "name": name,
+        "id": student_id,
+        "room": room_number,
+        "block": block
+    }
+
+    student_list.append(new_student)
+
+    save_students(student_list)
+
+    print("Student registered successfully!")
+    print("Assigned Block:", block)
+
+
+# -------------------------------
+# Display students in a block
+# -------------------------------
+def show_block_students(student_list):
+
+    print("\n--- View Students by Block ---")
+
+    block = input("Enter block (A/B/C/D): ").upper()
+
+    found = False
+
+    for student in student_list:
+
+        if student["block"] == block:
+
+            print(
+                "Name:", student["name"],
+                "| ID:", student["id"],
+                "| Room:", student["room"]
+            )
+
+            found = True
+
+    if not found:
+        print("No students found in this block.")
+
+
+# -------------------------------
+# Search for a student by ID
+# -------------------------------
+def search_student(student_list):
+
+    print("\n--- Search Student ---")
+
+    student_id = input("Enter student ID: ")
+
+    for student in student_list:
+
+        if student["id"] == student_id:
+
+            print("Student Found")
+            print("Name:", student["name"])
+            print("Room:", student["room"])
+            print("Block:", student["block"])
+            return
+
+    print("Student not found.")
+
+
+# -------------------------------
+# Main program
+# -------------------------------
+students = load_students()
+
+while True:
+
+    print("\n===== Dormitory Management System =====")
+    print("1. Register Student")
+    print("2. Show Students by Block")
+    print("3. Search Student")
+    print("4. Exit")
+
+    choice = input("Select an option: ")
+
+    if choice == "1":
+        register_student(students)
+
+    elif choice == "2":
+        show_block_students(students)
+
+    elif choice == "3":
+        search_student(students)
+
+    elif choice == "4":
+        print("Program closed.")
+        break
+
+    else:
+        print("Invalid option. Please try again.")
